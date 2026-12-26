@@ -20,6 +20,7 @@ import gradio as gr
 
 from dialectguard.blocklist import blocked_words
 from dialectguard.config import LABELS
+from dialectguard.decision import decide
 from dialectguard.explain import word_importance
 from dialectguard.models import available_models, load_model
 
@@ -40,19 +41,6 @@ def get_model(name):
     if name not in _cache:
         _cache[name] = load_model(name)
     return _cache[name]
-
-
-def decide(probabilities, review_below: float, sensitivity: float) -> str:
-    """Turn probabilities into an action.
-
-    A message is flagged once P(offensive)+P(hate) reaches `sensitivity`.
-    Unsure cases go to a human instead of being decided automatically.
-    """
-    harmful = float(probabilities[1] + probabilities[2])
-    label = ("clean" if harmful < sensitivity
-             else LABELS[1 + int(probabilities[2] > probabilities[1])])
-    confidence = 1 - harmful if label == "clean" else harmful
-    return "review" if confidence < review_below else label
 
 
 def chat_html(messages, hide_harmful: bool) -> str:

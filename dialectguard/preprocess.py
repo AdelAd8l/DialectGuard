@@ -244,20 +244,29 @@ def arabizi_to_arabic(text: str, force: bool = False) -> str:
     return re.sub(r"(?<!\S)ال (?=[\u0621-\u064A])", "ال", converted)  # "el team" -> one word
 
 
+# The cleaning steps in the order they run. `walkthrough.py` prints them one by one.
+STEPS = [
+    ("join lines", lambda t: _BREAK.sub(" ", t)),
+    ("remove links", lambda t: _URL.sub(" ", t)),
+    ("remove email addresses", lambda t: _EMAIL.sub(" ", t)),
+    ("remove user mentions", lambda t: _MENTION.sub(" ", t)),
+    ("remove invisible marks", lambda t: _INVISIBLE.sub("", t)),
+    ("remove diacritics and stretching marks",
+     lambda t: _DIACRITICS.sub("", t).replace(_TATWEEL, "")),
+    ("convert Franco-Arabic to Arabic letters", arabizi_to_arabic),
+    ("unify letter variants, lower case", lambda t: t.translate(_LETTERS).lower()),
+    ("open up hashtags", lambda t: t.replace("#", " ").replace("_", " ")),
+    ("shorten repeated letters", lambda t: _LETTER_RUN.sub(r"\1\1", t)),   # "يااااا" -> "ياا"
+    ("shorten repeated symbols", lambda t: _SYMBOL_RUN.sub(r"\1\1", t)),
+    ("tidy spaces", lambda t: " ".join(t.split())),
+]
+
+
 def normalize(text: str) -> str:
     text = str(text)
-    text = _BREAK.sub(" ", text)
-    text = _URL.sub(" ", text)
-    text = _EMAIL.sub(" ", text)
-    text = _MENTION.sub(" ", text)
-    text = _INVISIBLE.sub("", text)
-    text = _DIACRITICS.sub("", text).replace(_TATWEEL, "")
-    text = arabizi_to_arabic(text)
-    text = text.translate(_LETTERS).lower()
-    text = text.replace("#", " ").replace("_", " ")
-    text = _LETTER_RUN.sub(r"\1\1", text)    # "يااااا" -> "ياا" keeps emphasis
-    text = _SYMBOL_RUN.sub(r"\1\1", text)
-    return " ".join(text.split())
+    for _, step in STEPS:
+        text = step(text)
+    return text
 
 
 def dedup_key(text: str) -> str:

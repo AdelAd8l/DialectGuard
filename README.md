@@ -117,6 +117,20 @@ Messages to try in the demo, with the output of `marbert_franco`:
 | `enta ghaby awy` | you are very stupid (Franco-Arabic) | offensive |
 | `البنات مكانهم المطبخ مش اللعبة` | girls belong in the kitchen, not the game | hate |
 
+## Follow one message through the system
+
+After the quick start, this prints every stage for one message: cleaning, tokens,
+tensor shapes, probabilities, decision, the words that drove it, the baseline's
+features and macro-F1 worked out by hand.
+
+```powershell
+python -m dialectguard.walkthrough
+```
+
+For the default message `@Player2 enta 7maaaar awy!!!! http://clip.gg/x` you should
+see it cleaned to `انت حمار قوي!!`, read as 7 tokens, and judged **offensive** with a
+probability of about 0.99. Use `--text "..."` to try your own message.
+
 ## Run every experiment
 
 ```powershell
@@ -181,6 +195,7 @@ players.
 | `dialectguard/baselines.py`, `metrics.py`, `evaluate.py`, `explain.py`, `summarize.py` | Evaluation and explanations |
 | `dialectguard/blocklist.py`, `gaming.py`, `config.py` | Word list, game-chat labelling, shared settings |
 | `app/app.py` | Web demo |
+| `dialectguard/walkthrough.py`, `decision.py` | One message stage by stage, and the decision rule |
 | `notebooks/colab.ipynb` | The quick start on Google Colab |
 | `gaming_test/` | Game-chat test set and labelling guide |
 | `results/` | Scores and figures |
