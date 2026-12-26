@@ -1,0 +1,9 @@
+# Datasets have their own licences and contain offensive and personal text: never publish them.
+data/
+results/predictions/
+models/
+.venv/
+__pycache__/
+*.pyc
+.gradio/
+gaming_test/sheet_*.csv

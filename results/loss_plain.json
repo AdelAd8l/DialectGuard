@@ -1,0 +1,255 @@
+{
+  "model": "loss_plain",
+  "settings": {
+    "model": "marbert",
+    "name": "loss_plain",
+    "epochs": 3,
+    "batch": 32,
+    "lr": 2e-05,
+    "loss": "plain",
+    "multitask": false,
+    "augment": false,
+    "leave_out": null,
+    "layers": null,
+    "teacher": null,
+    "seed": 42,
+    "train_size": 23697,
+    "seconds": 280
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.5673977753974487,
+      "dev_macro_f1": 0.808288397762082
+    },
+    {
+      "epoch": 2,
+      "loss": 0.29860003081913256,
+      "dev_macro_f1": 0.8221302248764251
+    },
+    {
+      "epoch": 3,
+      "loss": 0.17601602665914096,
+      "dev_macro_f1": 0.8255904405109865
+    }
+  ],
+  "dev": {
+    "n": 3053,
+    "accuracy": 0.8490009826400262,
+    "macro_f1": 0.826108157746046,
+    "macro_f1_ci95": [
+      0.8109898080403757,
+      0.8397091354268873
+    ],
+    "harmful_vs_clean_f1": 0.8689809630459127,
+    "false_positive_rate": 0.11862464183381088,
+    "missed_harm_rate": 0.11009174311926606,
+    "per_class": {
+      "clean": {
+        "precision": 0.9143876337693222,
+        "recall": 0.8813753581661891,
+        "f1": 0.8975780566092793,
+        "support": 1745
+      },
+      "offensive": {
+        "precision": 0.7204884667571235,
+        "recall": 0.7618364418938307,
+        "f1": 0.7405857740585774,
+        "support": 697
+      },
+      "hate": {
+        "precision": 0.8249211356466877,
+        "recall": 0.855973813420622,
+        "f1": 0.8401606425702811,
+        "support": 611
+      }
+    },
+    "confusion_matrix": [
+      [
+        1538,
+        152,
+        55
+      ],
+      [
+        110,
+        531,
+        56
+      ],
+      [
+        34,
+        54,
+        523
+      ]
+    ],
+    "per_dialect": {
+      "egyptian": {
+        "n": 645,
+        "macro_f1": 0.9612577688621117,
+        "false_positive_rate": 0.04093567251461988,
+        "missed_harm_rate": 0.014767932489451477
+      },
+      "levantine": {
+        "n": 572,
+        "macro_f1": 0.7686095714881698,
+        "false_positive_rate": 0.07303370786516854,
+        "missed_harm_rate": 0.12962962962962962
+      },
+      "mixed": {
+        "n": 1241,
+        "macro_f1": 0.7405852903116316,
+        "false_positive_rate": 0.1272294887039239,
+        "missed_harm_rate": 0.1975
+      },
+      "tunisian": {
+        "n": 595,
+        "macro_f1": 0.7419092532015918,
+        "false_positive_rate": 0.17771883289124668,
+        "missed_harm_rate": 0.13761467889908258
+      }
+    }
+  },
+  "test": {
+    "n": 5343,
+    "accuracy": 0.8646827624929815,
+    "macro_f1": 0.8500143073301585,
+    "macro_f1_ci95": [
+      0.8395144138940397,
+      0.8595369066261876
+    ],
+    "harmful_vs_clean_f1": 0.8866587957497049,
+    "false_positive_rate": 0.10692717584369449,
+    "missed_harm_rate": 0.10878164556962025,
+    "per_class": {
+      "clean": {
+        "precision": 0.9013983506633202,
+        "recall": 0.8930728241563055,
+        "f1": 0.8972162740899358,
+        "support": 2815
+      },
+      "offensive": {
+        "precision": 0.7591240875912408,
+        "recall": 0.7780548628428927,
+        "f1": 0.7684729064039408,
+        "support": 1203
+      },
+      "hate": {
+        "precision": 0.8856926570779712,
+        "recall": 0.8830188679245283,
+        "f1": 0.8843537414965986,
+        "support": 1325
+      }
+    },
+    "confusion_matrix": [
+      [
+        2514,
+        210,
+        91
+      ],
+      [
+        207,
+        936,
+        60
+      ],
+      [
+        68,
+        87,
+        1170
+      ]
+    ],
+    "per_dialect": {
+      "egyptian": {
+        "n": 1634,
+        "macro_f1": 0.9446557098296302,
+        "false_positive_rate": 0.07494145199063232,
+        "missed_harm_rate": 0.01739850869925435
+      },
+      "levantine": {
+        "n": 573,
+        "macro_f1": 0.7785317460317459,
+        "false_positive_rate": 0.09550561797752809,
+        "missed_harm_rate": 0.10138248847926268
+      },
+      "mixed": {
+        "n": 2541,
+        "macro_f1": 0.7644141880009299,
+        "false_positive_rate": 0.11124546553808948,
+        "missed_harm_rate": 0.21420518602029312
+      },
+      "tunisian": {
+        "n": 595,
+        "macro_f1": 0.7436159733272714,
+        "false_positive_rate": 0.1349206349206349,
+        "missed_harm_rate": 0.1935483870967742
+      }
+    }
+  },
+  "external": {
+    "n": 3995,
+    "accuracy": 0.7949937421777221,
+    "macro_f1": 0.5757808941864127,
+    "macro_f1_ci95": [
+      0.5555670379514446,
+      0.5971206836400076
+    ],
+    "harmful_vs_clean_f1": 0.6621545403271292,
+    "false_positive_rate": 0.15391566265060241,
+    "missed_harm_rate": 0.13037037037037036,
+    "per_class": {
+      "clean": {
+        "precision": 0.9696237487055575,
+        "recall": 0.8460843373493976,
+        "f1": 0.9036512787518095,
+        "support": 3320
+      },
+      "offensive": {
+        "precision": 0.4806378132118451,
+        "recall": 0.4262626262626263,
+        "f1": 0.4518201284796574,
+        "support": 495
+      },
+      "hate": {
+        "precision": 0.23672230652503792,
+        "recall": 0.8666666666666667,
+        "f1": 0.37187127532777114,
+        "support": 180
+      }
+    },
+    "confusion_matrix": [
+      [
+        2809,
+        218,
+        293
+      ],
+      [
+        74,
+        211,
+        210
+      ],
+      [
+        14,
+        10,
+        156
+      ]
+    ],
+    "per_dialect": {
+      "facebook": {
+        "n": 783,
+        "macro_f1": 0.563200586492932,
+        "false_positive_rate": 0.138328530259366,
+        "missed_harm_rate": 0.20224719101123595
+      },
+      "twitter": {
+        "n": 1621,
+        "macro_f1": 0.5713612620036609,
+        "false_positive_rate": 0.2410480349344978,
+        "missed_harm_rate": 0.11554621848739496
+      },
+      "youtube": {
+        "n": 1591,
+        "macro_f1": 0.5395469725131087,
+        "false_positive_rate": 0.09385550303848751,
+        "missed_harm_rate": 0.13636363636363635
+      }
+    }
+  }
+}

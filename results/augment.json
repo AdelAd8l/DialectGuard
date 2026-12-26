@@ -1,0 +1,331 @@
+{
+  "model": "augment",
+  "settings": {
+    "model": "marbert",
+    "name": "augment",
+    "epochs": 3,
+    "batch": 32,
+    "lr": 2e-05,
+    "loss": "weighted",
+    "multitask": false,
+    "augment": true,
+    "franco": false,
+    "leave_out": null,
+    "layers": null,
+    "teacher": null,
+    "seed": 42,
+    "train_size": 30806,
+    "seconds": 360
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.5810958264648977,
+      "dev_macro_f1": 0.8209585084829767
+    },
+    {
+      "epoch": 2,
+      "loss": 0.2709490211152492,
+      "dev_macro_f1": 0.8127292153974993
+    },
+    {
+      "epoch": 3,
+      "loss": 0.14328642111650725,
+      "dev_macro_f1": 0.8152767390564449
+    }
+  ],
+  "dev": {
+    "n": 3053,
+    "accuracy": 0.8467081559122175,
+    "macro_f1": 0.8200950742380207,
+    "macro_f1_ci95": [
+      0.804454345085552,
+      0.8350475234997321
+    ],
+    "harmful_vs_clean_f1": 0.8647416413373861,
+    "false_positive_rate": 0.10659025787965616,
+    "missed_harm_rate": 0.12996941896024464,
+    "per_class": {
+      "clean": {
+        "precision": 0.9016772700983228,
+        "recall": 0.8934097421203439,
+        "f1": 0.897524467472654,
+        "support": 1745
+      },
+      "offensive": {
+        "precision": 0.7484939759036144,
+        "recall": 0.7130559540889526,
+        "f1": 0.7303453343130052,
+        "support": 697
+      },
+      "hate": {
+        "precision": 0.8015151515151515,
+        "recall": 0.8657937806873978,
+        "f1": 0.8324154209284028,
+        "support": 611
+      }
+    },
+    "confusion_matrix": [
+      [
+        1559,
+        121,
+        65
+      ],
+      [
+        134,
+        497,
+        66
+      ],
+      [
+        36,
+        46,
+        529
+      ]
+    ],
+    "per_dialect": {
+      "egyptian": {
+        "n": 645,
+        "macro_f1": 0.9516216722909636,
+        "false_positive_rate": 0.07017543859649122,
+        "missed_harm_rate": 0.012658227848101266
+      },
+      "levantine": {
+        "n": 572,
+        "macro_f1": 0.7609818787513283,
+        "false_positive_rate": 0.05056179775280899,
+        "missed_harm_rate": 0.16666666666666666
+      },
+      "mixed": {
+        "n": 1241,
+        "macro_f1": 0.7370294834955118,
+        "false_positive_rate": 0.11771700356718193,
+        "missed_harm_rate": 0.235
+      },
+      "tunisian": {
+        "n": 595,
+        "macro_f1": 0.7330890432589164,
+        "false_positive_rate": 0.15119363395225463,
+        "missed_harm_rate": 0.1559633027522936
+      }
+    }
+  },
+  "test": {
+    "n": 5343,
+    "accuracy": 0.8556990454800674,
+    "macro_f1": 0.8374271617674917,
+    "macro_f1_ci95": [
+      0.826692030502166,
+      0.8473849090422874
+    ],
+    "harmful_vs_clean_f1": 0.8804606830818109,
+    "false_positive_rate": 0.10337477797513321,
+    "missed_harm_rate": 0.12302215189873418,
+    "per_class": {
+      "clean": {
+        "precision": 0.890299823633157,
+        "recall": 0.8966252220248668,
+        "f1": 0.8934513274336283,
+        "support": 2815
+      },
+      "offensive": {
+        "precision": 0.7730061349693251,
+        "recall": 0.7331670822942643,
+        "f1": 0.7525597269624573,
+        "support": 1203
+      },
+      "hate": {
+        "precision": 0.852962692026335,
+        "recall": 0.88,
+        "f1": 0.8662704309063893,
+        "support": 1325
+      }
+    },
+    "confusion_matrix": [
+      [
+        2524,
+        171,
+        120
+      ],
+      [
+        240,
+        882,
+        81
+      ],
+      [
+        71,
+        88,
+        1166
+      ]
+    ],
+    "per_dialect": {
+      "egyptian": {
+        "n": 1634,
+        "macro_f1": 0.9329287530495517,
+        "false_positive_rate": 0.10070257611241218,
+        "missed_harm_rate": 0.014084507042253521
+      },
+      "levantine": {
+        "n": 573,
+        "macro_f1": 0.7634439973172368,
+        "false_positive_rate": 0.07584269662921349,
+        "missed_harm_rate": 0.1152073732718894
+      },
+      "mixed": {
+        "n": 2541,
+        "macro_f1": 0.7394765359924321,
+        "false_positive_rate": 0.10096735187424426,
+        "missed_harm_rate": 0.25140924464487036
+      },
+      "tunisian": {
+        "n": 595,
+        "macro_f1": 0.7438151965716776,
+        "false_positive_rate": 0.14285714285714285,
+        "missed_harm_rate": 0.2119815668202765
+      }
+    }
+  },
+  "external": {
+    "n": 3995,
+    "accuracy": 0.7959949937421777,
+    "macro_f1": 0.579380238718267,
+    "macro_f1_ci95": [
+      0.5596756191711486,
+      0.6004352287640224
+    ],
+    "harmful_vs_clean_f1": 0.6613906161673262,
+    "false_positive_rate": 0.1533132530120482,
+    "missed_harm_rate": 0.13333333333333333,
+    "per_class": {
+      "clean": {
+        "precision": 0.9689762150982419,
+        "recall": 0.8466867469879518,
+        "f1": 0.9037132293843434,
+        "support": 3320
+      },
+      "offensive": {
+        "precision": 0.532133676092545,
+        "recall": 0.41818181818181815,
+        "f1": 0.4683257918552036,
+        "support": 495
+      },
+      "hate": {
+        "precision": 0.2297872340425532,
+        "recall": 0.9,
+        "f1": 0.36610169491525424,
+        "support": 180
+      }
+    },
+    "confusion_matrix": [
+      [
+        2811,
+        175,
+        334
+      ],
+      [
+        79,
+        207,
+        209
+      ],
+      [
+        11,
+        7,
+        162
+      ]
+    ],
+    "per_dialect": {
+      "facebook": {
+        "n": 783,
+        "macro_f1": 0.5548227831290476,
+        "false_positive_rate": 0.15706051873198848,
+        "missed_harm_rate": 0.15730337078651685
+      },
+      "twitter": {
+        "n": 1621,
+        "macro_f1": 0.5831189842929322,
+        "false_positive_rate": 0.21921397379912663,
+        "missed_harm_rate": 0.12815126050420167
+      },
+      "youtube": {
+        "n": 1591,
+        "macro_f1": 0.5415525241894453,
+        "false_positive_rate": 0.10060769750168805,
+        "missed_harm_rate": 0.13636363636363635
+      }
+    }
+  },
+  "franco": {
+    "n": 5343,
+    "accuracy": 0.7057832678270635,
+    "macro_f1": 0.6804179347172136,
+    "macro_f1_ci95": [
+      0.6681028401392813,
+      0.6940642924239023
+    ],
+    "harmful_vs_clean_f1": 0.7644100580270793,
+    "false_positive_rate": 0.23658969804618118,
+    "missed_harm_rate": 0.21835443037974683,
+    "per_class": {
+      "clean": {
+        "precision": 0.7956312476860422,
+        "recall": 0.7634103019538189,
+        "f1": 0.7791878172588832,
+        "support": 2815
+      },
+      "offensive": {
+        "precision": 0.5103761348897535,
+        "recall": 0.6541978387364921,
+        "f1": 0.5734061930783242,
+        "support": 1203
+      },
+      "hate": {
+        "precision": 0.759090909090909,
+        "recall": 0.630188679245283,
+        "f1": 0.688659793814433,
+        "support": 1325
+      }
+    },
+    "confusion_matrix": [
+      [
+        2149,
+        449,
+        217
+      ],
+      [
+        368,
+        787,
+        48
+      ],
+      [
+        184,
+        306,
+        835
+      ]
+    ],
+    "per_dialect": {
+      "egyptian": {
+        "n": 1634,
+        "macro_f1": 0.7182812499152332,
+        "false_positive_rate": 0.37236533957845436,
+        "missed_harm_rate": 0.08616404308202154
+      },
+      "levantine": {
+        "n": 573,
+        "macro_f1": 0.6330555422768244,
+        "false_positive_rate": 0.21348314606741572,
+        "missed_harm_rate": 0.22119815668202766
+      },
+      "mixed": {
+        "n": 2541,
+        "macro_f1": 0.5659312383812408,
+        "false_positive_rate": 0.20737605804111245,
+        "missed_harm_rate": 0.35625704622322435
+      },
+      "tunisian": {
+        "n": 595,
+        "macro_f1": 0.5830778654084131,
+        "false_positive_rate": 0.2328042328042328,
+        "missed_harm_rate": 0.3870967741935484
+      }
+    }
+  }
+}
