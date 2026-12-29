@@ -1,4 +1,4 @@
-"""TF-IDF baselines. Every transformer has to beat these.   Owner: Abdallah
+"""TF-IDF baselines. Every transformer has to beat these.   Owner: Adel
 
     python -m dialectguard.baselines
 """

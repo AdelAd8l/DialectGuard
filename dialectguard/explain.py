@@ -1,4 +1,4 @@
-"""Which words pushed the model to its decision?   Owner: Abdallah
+"""Which words pushed the model to its decision?   Owner: Adel
 
     python -m dialectguard.explain --model marbert --text "..."
     python -m dialectguard.explain --model marbert --text "..." --lime
