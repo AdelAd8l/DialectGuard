@@ -24,9 +24,11 @@ class Classifier(nn.Module):
         self.encoder = encoder
         hidden = encoder.config.hidden_size
         self.dropout = nn.Dropout(dropout)
+        # One linear layer turns the 768 numbers into three scores.
         self.label_head = nn.Linear(hidden, len(LABELS))
         self.dialect_head = nn.Linear(hidden, len(DIALECTS)) if multitask else None
 
+    # input_ids are the tokens; attention_mask marks the padding to ignore.
     def forward(self, input_ids, attention_mask, **_):
         output = self.encoder(input_ids=input_ids, attention_mask=attention_mask)
         first = self.dropout(output.last_hidden_state[:, 0])   # the [CLS] vector
@@ -34,10 +36,12 @@ class Classifier(nn.Module):
         return self.label_head(first), dialect
 
 
+# Use the GPU if there is one.
 def device() -> str:
     return "cuda" if torch.cuda.is_available() else "cpu"
 
 
+# A fine-tuned BERT loaded from models/<name>/.
 class TransformerModel:
     def __init__(self, folder, on: str | None = None):
         folder = Path(folder)
@@ -53,6 +57,7 @@ class TransformerModel:
                                             weights_only=True))
         self.net.to(self.device).eval()
 
+    # Text in, probabilities out: clean -> tokens -> model -> softmax.
     @torch.inference_mode()
     def predict_proba(self, texts, batch_size: int = 64) -> np.ndarray:
         cleaned = [normalize(t) for t in texts]
@@ -66,6 +71,7 @@ class TransformerModel:
         return np.concatenate(rows) if rows else np.empty((0, len(LABELS)))
 
 
+# A saved TF-IDF baseline, used in the same way as the BERT models.
 class BaselineModel:
     def __init__(self, path):
         path = Path(path)
@@ -76,6 +82,7 @@ class BaselineModel:
         return self.pipeline.predict_proba([normalize(t) for t in texts])
 
 
+# Names of all trained models found in models/.
 def available_models() -> list[str]:
     if not MODELS_DIR.exists():
         return []

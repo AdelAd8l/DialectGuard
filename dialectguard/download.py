@@ -11,6 +11,7 @@ import urllib.request
 
 from .config import RAW_DIR, TRANSFORMERS
 
+# Short names for the long dataset addresses.
 _OSACT = "https://alt.qcri.org/resources/OSACT2022/OSACT2022-sharedTask-"
 _EGY = ("https://huggingface.co/datasets/IbrahimAmin/egyptian-arabic-hate-speech/"
         "resolve/main/data/")
@@ -18,6 +19,7 @@ _HSAB = "https://github.com/Hala-Mulki/"
 _MPOLD = ("https://github.com/shammur/Arabic-Offensive-Multi-Platform-SocialMedia-"
           "Comment-Dataset/raw/refs/heads/master/data/")
 
+# File name on our disk -> where to download it from.
 FILES = {
     "osact_train.txt": _OSACT + "train.txt",
     "osact_dev.txt": _OSACT + "dev.txt",
@@ -40,11 +42,13 @@ _WEIGHTS = {"marbert": "pytorch_model.bin", "arabert": "model.safetensors",
             "camelbert": "pytorch_model.bin"}
 
 
+# Fetch the raw datasets into data/raw/.
 def download_data() -> None:
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     failed = []
     for name, url in FILES.items():
         target = RAW_DIR / name
+        # Already downloaded: skip it, so a rerun only fetches what is missing.
         if target.exists() and target.stat().st_size > 0:
             print(f"have     {name}")
             continue
@@ -52,6 +56,7 @@ def download_data() -> None:
             request = urllib.request.Request(url, headers={"User-Agent": "dialectguard"})
             with urllib.request.urlopen(request, timeout=90) as response:
                 body = response.read()
+            # Some sites answer with an error page instead of the file; do not save that.
             if body.lstrip()[:15].lower().startswith((b"<!doctype html", b"<html")):
                 raise ValueError("got a web page instead of the data file")
             target.write_bytes(body)
@@ -63,6 +68,7 @@ def download_data() -> None:
         raise SystemExit(f"{len(failed)} file(s) failed: {', '.join(failed)}")
 
 
+# Fetch the pretrained Arabic BERT models from Hugging Face.
 def download_models(names) -> None:
     from huggingface_hub import snapshot_download
 

@@ -34,6 +34,7 @@ from .franco import franco_copies
 from .models import Classifier, TransformerModel, device
 
 
+# The same seed gives the same random choices, so a run can be repeated.
 def set_seed(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
@@ -41,11 +42,13 @@ def set_seed(seed: int) -> None:
     torch.cuda.manual_seed_all(seed)
 
 
+# Gives the data to the model in batches of (tokens, labels, dialects).
 def make_loader(frame, tokenizer, batch_size, shuffle):
     rows = list(zip(frame["text"].tolist(), frame["label"].tolist(),
                     [DIALECT2ID.get(d, 0) for d in frame["dialect"]]))
 
     def collate(batch):
+        # Tokenize one batch, padded to its longest message.
         texts, labels, dialects = zip(*batch)
         encoded = tokenizer(list(texts), padding=True, truncation=True,
                             max_length=MAX_LENGTH, return_tensors="pt")
@@ -54,6 +57,7 @@ def make_loader(frame, tokenizer, batch_size, shuffle):
     return DataLoader(rows, batch_size=batch_size, shuffle=shuffle, collate_fn=collate)
 
 
+# How wrong the model is. Class weights make mistakes on rare classes cost more.
 def toxicity_loss(logits, labels, kind, weights):
     if kind == "plain":
         return F.cross_entropy(logits, labels)
@@ -64,6 +68,7 @@ def toxicity_loss(logits, labels, kind, weights):
     return ((1 - torch.exp(-per_example)) ** 2 * per_example).mean()
 
 
+# Macro-F1 on the dev set, without changing the model.
 @torch.inference_mode()
 def dev_score(net, loader, on) -> float:
     net.eval()
@@ -100,6 +105,7 @@ def main(argv=None) -> None:
     name = args.name or args.model
     source = TRANSFORMERS.get(args.model, args.model)
 
+    # Load the data, then apply the options of this experiment.
     train_set, dev_set = load_split("train"), load_split("dev")
     if args.leave_out:
         train_set = train_set[train_set["dialect"] != args.leave_out]
@@ -112,6 +118,7 @@ def main(argv=None) -> None:
         train_set = pd.concat([train_set, franco_copies(train_set, seed=args.seed)],
                               ignore_index=True)
 
+    # The pretrained BERT plus our own three-class layer (see models.py).
     tokenizer = AutoTokenizer.from_pretrained(source)
     encoder = AutoModel.from_pretrained(source, add_pooling_layer=False)
     if args.layers:
@@ -119,16 +126,19 @@ def main(argv=None) -> None:
         encoder.config.num_hidden_layers = args.layers
     net = Classifier(encoder.float(), args.multitask).to(on)
 
+    # Distillation: a trained bigger model that the small one copies.
     teacher = None
     if args.teacher:
         teacher = TransformerModel(MODELS_DIR / args.teacher, on).net
 
     loader = make_loader(train_set, tokenizer, args.batch, shuffle=True)
     dev_loader = make_loader(dev_set, tokenizer, 64, shuffle=False)
+    # Weight of a class = total / (3 x its count), so rare classes count more.
     counts = np.bincount(train_set["label"], minlength=len(LABELS))
     weights = torch.tensor(counts.sum() / (len(LABELS) * np.maximum(counts, 1)),
                            dtype=torch.float32, device=on)
 
+    # AdamW updates the weights; bias and LayerNorm are not shrunk by weight decay.
     no_decay = ("bias", "LayerNorm.weight")
     optimizer = torch.optim.AdamW([
         {"params": [p for n, p in net.named_parameters() if not n.endswith(no_decay)],
@@ -136,6 +146,7 @@ def main(argv=None) -> None:
         {"params": [p for n, p in net.named_parameters() if n.endswith(no_decay)],
          "weight_decay": 0.0},
     ], lr=args.lr)
+    # The learning rate rises for the first 10% of steps, then falls to zero.
     steps = len(loader) * args.epochs
     scheduler = get_linear_schedule_with_warmup(optimizer, math.ceil(steps * 0.1), steps)
 
@@ -143,16 +154,20 @@ def main(argv=None) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     print(f"{name}: {len(train_set)} training messages on {on}")
     best, history, started = -1.0, [], time.time()
+    # The training loop. One epoch is one pass over all training messages.
     for epoch in range(1, args.epochs + 1):
         net.train()
         total = 0.0
         for encoded, labels, dialects in loader:
             encoded, labels = encoded.to(on), labels.to(on)
+            # Run the model in 16-bit numbers: faster and uses less GPU memory.
             with torch.autocast(on, dtype=torch.bfloat16, enabled=on == "cuda"):
                 logits, dialect_logits = net(**encoded)
                 loss = toxicity_loss(logits.float(), labels, args.loss, weights)
+                # Multitask: add 0.3 x the dialect loss.
                 if dialect_logits is not None:
                     loss = loss + 0.3 * F.cross_entropy(dialect_logits.float(), dialects.to(on))
+                # Distillation: half the loss from true labels, half from copying the teacher.
                 if teacher is not None:
                     with torch.no_grad():
                         target, _ = teacher(**encoded)
@@ -160,6 +175,7 @@ def main(argv=None) -> None:
                                       F.softmax(target.float() / 2, -1),
                                       reduction="batchmean") * 4
                     loss = 0.5 * loss + 0.5 * distil
+            # Compute the gradients, cap very large ones, update the weights.
             loss.backward()
             torch.nn.utils.clip_grad_norm_(net.parameters(), 1.0)
             optimizer.step()
@@ -174,6 +190,7 @@ def main(argv=None) -> None:
             best = score
             torch.save(net.state_dict(), folder / "weights.pt")
 
+    # Save everything needed to load the model later.
     encoder.config.save_pretrained(folder)
     tokenizer.save_pretrained(folder)
     (folder / "meta.json").write_text(json.dumps(

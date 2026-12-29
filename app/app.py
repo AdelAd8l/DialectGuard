@@ -24,6 +24,7 @@ from dialectguard.decision import decide
 from dialectguard.explain import word_importance
 from dialectguard.models import available_models, load_model
 
+# Icon and colour for each decision.
 STYLE = {"clean": ("✅", "#16a34a"), "offensive": ("⚠️", "#d97706"),
          "hate": ("⛔", "#dc2626"), "review": ("👀", "#6366f1")}
 PLAYERS = ["Player1", "Player2", "Player3"]
@@ -37,12 +38,14 @@ def demo_models() -> list[str]:
     return [name for name in SHOWN if name in ready] or ready[:1]
 
 
+# Load a model once and keep it, so later messages are fast.
 def get_model(name):
     if name not in _cache:
         _cache[name] = load_model(name)
     return _cache[name]
 
 
+# Draw the chat. The child-safe view replaces harmful text.
 def chat_html(messages, hide_harmful: bool) -> str:
     if not messages:
         return "<p style='opacity:.6'>No messages yet.</p>"
@@ -59,6 +62,7 @@ def chat_html(messages, hide_harmful: bool) -> str:
     return "".join(rows)
 
 
+# Mark the words that pushed towards a harmful label.
 def explanation(model, text):
     probabilities, pairs = word_importance(model, text)
     top = int(probabilities.argmax())
@@ -70,7 +74,9 @@ def explanation(model, text):
     return scores, spans
 
 
+# What happens when a message is sent.
 def send(text, player, messages, model_name, review_below, sensitivity, hide_harmful):
+    # Very long messages are cut at 500 characters.
     text = (text or "").strip()[:500]
     if not text or not model_name:
         return gr.update(), messages, chat_html(messages, hide_harmful), None, None
@@ -103,6 +109,7 @@ def compare(text):
     return rows
 
 
+# The page: a game-chat tab and a model-comparison tab.
 def build() -> gr.Blocks:
     models = demo_models()
     if not models:
@@ -137,6 +144,7 @@ def build() -> gr.Blocks:
             table = gr.Dataframe(headers=["model", "prediction"] + LABELS,
                                  interactive=False)
 
+        # Connect the buttons and the Enter key to the functions above.
         inputs = [box, player, messages, model_name, review_below, sensitivity, hide_harmful]
         outputs = [box, messages, chat, scores, words]
         box.submit(send, inputs, outputs)

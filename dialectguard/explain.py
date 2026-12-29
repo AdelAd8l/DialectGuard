@@ -23,8 +23,11 @@ def word_importance(model, text: str, target: int | None = None):
     The second one matters when a message holds two insults: removing either
     one changes little, although both are to blame.
     """
+    # Only the first 64 words, to keep the demo fast.
     words = text.split()[:64]
+    # The message once without each word.
     removed = [" ".join(words[:i] + words[i + 1:]) for i in range(len(words))]
+    # One call: full message, empty message, each removal, each word alone.
     probabilities = model.predict_proba([text, ""] + removed + words)
     if target is None:
         target = int(probabilities[0].argmax())
@@ -36,6 +39,7 @@ def word_importance(model, text: str, target: int | None = None):
     return probabilities[0], list(zip(words, scores))
 
 
+# A second method (LIME): many random versions of the message. Slower.
 def lime_importance(model, text: str, samples: int = 1000, seed: int = 42):
     from lime.lime_text import LimeTextExplainer
 

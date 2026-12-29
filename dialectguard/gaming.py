@@ -19,6 +19,7 @@ PEOPLE = ["adel", "khaled", "abdallah"]
 PAIRS = [("adel", "khaled"), ("khaled", "abdallah"), ("abdallah", "adel")]
 
 
+# Read a CSV as plain text, so messages and labels are not altered.
 def read(path):
     return pd.read_csv(path, encoding="utf-8-sig", keep_default_na=False, dtype=str)
 
@@ -27,6 +28,7 @@ def write(frame, path):
     frame.to_csv(path, index=False, encoding="utf-8-sig")  # utf-8-sig opens well in Excel
 
 
+# Give every message to two of the three people.
 def sheets() -> None:
     messages = [m.strip() for m in read(GAMING_DIR / "messages.csv")["message"] if m.strip()]
     if not messages:
@@ -41,6 +43,7 @@ def sheets() -> None:
         print(f"sheet_{person}.csv: {len(mine)} messages")
 
 
+# Read the three sheets, measure agreement and write gold.csv.
 def score() -> None:
     labelled = {}
     for person in PEOPLE:
@@ -57,6 +60,7 @@ def score() -> None:
     if decided_path.exists():
         decided = {int(r.id): r.final.strip().lower() for r in read(decided_path).itertuples()}
 
+    # Cohen's kappa is agreement with the lucky guesses taken out.
     for first, second in PAIRS:
         both = [e["votes"] for e in labelled.values()
                 if first in e["votes"] and second in e["votes"]]
@@ -66,6 +70,7 @@ def score() -> None:
             print(f"{first} / {second}: {len(both)} messages, agreement {agreement:.0%}, "
                   f"Cohen's kappa {cohen_kappa_score(a, b, labels=LABELS):.2f}")
 
+    # Matching labels go to gold.csv; the others wait in disagreements.csv.
     gold, open_rows, missing = [], [], 0
     for key, entry in sorted(labelled.items()):
         votes = list(entry["votes"].values())

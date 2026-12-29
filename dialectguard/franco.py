@@ -16,6 +16,7 @@ import pandas as pd
 from .config import PROCESSED_DIR
 from .preprocess import arabizi_to_arabic
 
+# Arabic letter -> the ways players type it. A repeated entry is chosen more often.
 _LETTERS = {
     "ا": ["a"], "ب": ["b"], "ت": ["t"], "ث": ["th", "s", "t"], "ج": ["g", "g", "j"],
     "ح": ["7", "7", "h"], "خ": ["5", "kh", "7'"], "د": ["d"], "ذ": ["z", "d"],
@@ -29,8 +30,10 @@ _LETTERS = {
 _VOWELS = "اويةى"
 
 
+# One Arabic word in Latin letters, with a random spelling.
 def _word(word: str, rng: random.Random) -> str:
     out, i = [], 0
+    # The article ال is usually typed as el or al.
     if word.startswith("ال") and len(word) > 3:
         out.append(rng.choice(["el ", "el", "al"]))
         i = 2
@@ -53,6 +56,7 @@ def _word(word: str, rng: random.Random) -> str:
     return "".join(out)
 
 
+# The same for a whole message.
 def to_franco(text: str, rng: random.Random) -> str:
     return " ".join(_word(w, rng) for w in str(text).split())
 

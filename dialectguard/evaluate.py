@@ -11,9 +11,11 @@ from .config import PROCESSED_DIR, RESULTS_DIR
 from .metrics import evaluate_predictions
 from .models import load_model
 
+# The sets a model is scored on. A set that was not built is skipped.
 EVAL_SPLITS = ["dev", "test", "external", "franco", "gaming"]
 
 
+# Read one processed set. keep_default_na stops text like 'NA' becoming empty.
 def load_split(name: str) -> pd.DataFrame:
     path = PROCESSED_DIR / f"{name}.csv"
     if not path.exists():
@@ -32,8 +34,10 @@ def report(model, name: str, extra: dict | None = None) -> dict:
             continue
         frame = load_split(split)
         probabilities = model.predict_proba(frame["text"].tolist())
+        # The predicted class is the one with the highest probability.
         predicted = probabilities.argmax(1)
         result[split] = evaluate_predictions(frame, predicted)
+        # Keep every prediction, so the errors can be read later.
         frame.assign(predicted=predicted, confidence=probabilities.max(1)).to_csv(
             RESULTS_DIR / "predictions" / f"{name}_{split}.csv", index=False,
             encoding="utf-8-sig")

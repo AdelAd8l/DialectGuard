@@ -28,6 +28,7 @@ def title(text: str) -> None:
     print(f"\n=== {text}")
 
 
+# Stage 1: print each cleaning step that changes the text.
 def show_cleaning(text: str) -> str:
     title("1. Cleaning (only the steps that change this message)")
     print(f"  raw: {text}")
@@ -39,6 +40,7 @@ def show_cleaning(text: str) -> str:
     return text
 
 
+# Stages 2 to 4: tokens, shapes and probabilities, taken from inside the model.
 @torch.inference_mode()
 def show_model(model, cleaned: str) -> np.ndarray:
     title("2. Tokens: what the model actually reads")
@@ -64,6 +66,7 @@ def show_model(model, cleaned: str) -> np.ndarray:
     return probabilities
 
 
+# Stage 5: what the demo would do with these probabilities.
 def show_decision(probabilities, raw: str, flag: float, review: float) -> None:
     title("5. Decision")
     harmful = float(probabilities[1] + probabilities[2])
@@ -75,6 +78,7 @@ def show_decision(probabilities, raw: str, flag: float, review: float) -> None:
         print(f"  word list matches {found}: the demo flags it whatever the model says")
 
 
+# Stage 7: the same message as the baseline sees it.
 def show_baseline(cleaned: str, label: int) -> None:
     path = MODELS_DIR / "logreg.joblib"
     if not path.exists():
@@ -93,6 +97,7 @@ def show_baseline(cleaned: str, label: int) -> None:
     print(f"  {vector.nnz} features are non-zero. Word order beyond two words is lost.")
 
 
+# Stage 8: macro-F1 calculated from the confusion matrix.
 def show_metric(name: str) -> None:
     path = RESULTS_DIR / f"{name}.json"
     if not path.exists():

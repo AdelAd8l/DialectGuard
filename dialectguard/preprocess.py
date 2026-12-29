@@ -5,6 +5,7 @@ into the demo, so the model always sees text prepared the same way.
 """
 import re
 
+# Patterns for the things we remove or change. They are used in STEPS below.
 _URL = re.compile(r"https?://\S+|www\.\S+|\bURL\b")
 _EMAIL = re.compile(r"\S+@\S+\.\S+")
 _MENTION = re.compile(r"@\w+|\bUSER\b")
@@ -13,18 +14,22 @@ _DIACRITICS = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]")
 _TATWEEL = "\u0640"
 # Zero-width and direction marks are sometimes used to dodge word filters.
 _INVISIBLE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]")
+# A letter or a symbol repeated three or more times.
 _LETTER_RUN = re.compile(r"([^\W\d_])\1{2,}")
 _SYMBOL_RUN = re.compile(r"([^\w\s])\1{2,}")
 _ARABIC = re.compile(r"[\u0621-\u064A]")
+# Arabic writes some letters in several ways; keep one form so a word stays one word.
 _LETTERS = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي",
                           "گ": "ك", "ک": "ك", "ی": "ي"})
 
 # ------------------------------------------------- Franco-Arabic (Arabizi)
 # Franco has no standard spelling, so this is approximate: a word list for
 # common words (mostly Egyptian), letter rules for everything else.
+# Two Latin characters that stand for one Arabic letter (checked first).
 _PAIRS = [("3'", "غ"), ("7'", "خ"), ("sh", "ش"), ("ch", "ش"), ("kh", "خ"),
           ("gh", "غ"), ("th", "ث"), ("ou", "و"), ("oo", "و"), ("ee", "ي"),
           ("aa", "ا"), ("ei", "ي"), ("ai", "ي")]
+# One Latin letter or digit -> one Arabic letter.
 _SINGLE = {"2": "ء", "3": "ع", "4": "ش", "5": "خ", "6": "ط", "7": "ح", "8": "غ",
            "9": "ص", "b": "ب", "c": "ك", "d": "د", "f": "ف", "g": "ج", "h": "ه",
            "i": "ي", "j": "ج", "k": "ك", "l": "ل", "m": "م", "n": "ن", "o": "و",
@@ -139,6 +144,7 @@ _MARKERS.update(_word_list("""
 عرص: 3ars 3rs
 طيزك: tizak teezak 6eezak
 """))
+# Every word we can convert directly.
 _FRANCO_WORDS = {**_MARKERS, **_OTHERS}
 # Everyday English and game words. A Latin-only message made mostly of words
 # that are NOT here is treated as Franco.
@@ -172,9 +178,11 @@ KEEP_LATIN = {"gg", "wp", "noob", "report", "team", "lag", "kill", "game", "play
               "ban", "mic", "hack", "nice", "go", "stop", "the", "you", "are",
               "mp3", "mp4", "mp5", "ak47", "ps3", "ps4", "ps5", "2v2", "5v5",
               "r6", "f2p", "p2w"}
+# One Latin word, which may contain digits used as letters (7, 3, 2).
 _LATIN_TOKEN = re.compile(r"(?<![A-Za-z0-9'])[A-Za-z0-9']+(?![A-Za-z0-9'])")
 
 
+# Is this word Franco? A known word, or digits mixed with letters (7abibi).
 def _looks_franco(token: str) -> bool:
     token = token.lower()
     if token in KEEP_LATIN:
@@ -184,12 +192,14 @@ def _looks_franco(token: str) -> bool:
     return token in _MARKERS or digits_as_letters
 
 
+# One Franco word -> Arabic letters: the word list first, then the letter rules.
 def _transliterate(token: str) -> str:
     word = token.lower()
     squeezed = re.sub(r"([a-z])\1{2,}", r"\1", word)  # "yaaaa" -> "ya"
     if squeezed in _FRANCO_WORDS:
         return _FRANCO_WORDS[squeezed]
     out, i = [], 0
+    # Walk through the word, trying two-character pairs before single letters.
     while i < len(word):
         for latin, arabic in _PAIRS:
             if word.startswith(latin, i):
@@ -229,6 +239,7 @@ def arabizi_to_arabic(text: str, force: bool = False) -> str:
     if not (force or _not_english(text)
             or any(_looks_franco(t) for t in _LATIN_TOKEN.findall(text))):
         return text
+    # With no Arabic in it, the whole message is converted, not only the clear words.
     whole_message = not _ARABIC.search(text)
 
     def convert(match):
@@ -262,6 +273,7 @@ STEPS = [
 ]
 
 
+# Everything calls this: it runs the cleaning steps in order.
 def normalize(text: str) -> str:
     text = str(text)
     for _, step in STEPS:

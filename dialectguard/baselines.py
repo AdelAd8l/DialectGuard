@@ -17,6 +17,7 @@ from .evaluate import load_split, report
 from .models import BaselineModel
 
 
+# Turns text into numbers: a weight for every word and group of characters.
 def features() -> FeatureUnion:
     # Character n-grams cope with dialect spelling; word n-grams catch phrases.
     return FeatureUnion([
@@ -38,6 +39,7 @@ def candidates(name: str):
             yield strength / 3, CalibratedClassifierCV(svm, cv=3)
 
 
+# Try each setting, keep the one that is best on dev, save it and score it.
 def train(name: str) -> None:
     train_set, dev_set = load_split("train"), load_split("dev")
     best = None

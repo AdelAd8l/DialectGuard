@@ -25,6 +25,7 @@ plt.rcParams.update({"font.size": 10, "text.color": INK, "axes.labelcolor": MUTE
                      "figure.dpi": 200})
 
 
+# Read every results/*.json that has test scores.
 def load_results() -> dict:
     out = {}
     for path in sorted(RESULTS_DIR.glob("*.json")):
@@ -40,6 +41,7 @@ def save(figure, name):
     plt.close(figure)
 
 
+# Figure: test macro-F1 of each model, with its 95% interval.
 def comparison(results, names):
     scores = [results[n]["test"]["macro_f1"] for n in names]
     low = [s - results[n]["test"]["macro_f1_ci95"][0] for n, s in zip(names, scores)]
@@ -58,6 +60,7 @@ def comparison(results, names):
     save(figure, "model_comparison.png")
 
 
+# Shared drawing code for the coloured tables.
 def heatmap(axis, values, rows, columns, shares, formats):
     axis.imshow(shares, cmap=BLUES, vmin=0, vmax=1, aspect="auto")
     for i in range(len(rows)):
@@ -71,6 +74,7 @@ def heatmap(axis, values, rows, columns, shares, formats):
         spine.set_visible(False)
 
 
+# Figure: score of each model on each dialect.
 def per_dialect(results, names):
     values = np.array([[results[n]["test"]["per_dialect"][d]["macro_f1"] for d in DIALECTS]
                        for n in names])
@@ -80,6 +84,7 @@ def per_dialect(results, names):
     save(figure, "per_dialect.png")
 
 
+# Figure: the two kinds of mistake, per dialect.
 def mistakes(results, best):
     data = results[best]["test"]["per_dialect"]
     figure, axes = plt.subplots(1, 2, figsize=(7.5, 2.8), sharey=True)
@@ -97,6 +102,7 @@ def mistakes(results, best):
     save(figure, "errors_by_dialect.png")
 
 
+# Figure: which classes get mixed up.
 def confusion(results, best):
     counts = np.array(results[best]["test"]["confusion_matrix"])
     shares = counts / counts.sum(1, keepdims=True).clip(1)
@@ -109,6 +115,7 @@ def confusion(results, best):
     save(figure, "confusion_matrix.png")
 
 
+# Figure: score with the dialect in training and with it left out.
 def cross_dialect(results, best):
     seen = [results[best]["test"]["per_dialect"][d]["macro_f1"] for d in DIALECTS]
     unseen = [results[f"lodo_{d}"]["test"]["per_dialect"][d]["macro_f1"] for d in DIALECTS]
@@ -127,6 +134,7 @@ def cross_dialect(results, best):
     save(figure, "cross_dialect.png")
 
 
+# One results table in Markdown.
 def table(results, split) -> str:
     lines = ["| Model | Macro-F1 | 95% interval | Accuracy | Hate F1 | Clean wrongly flagged "
              "| Harmful let through |", "|---|---|---|---|---|---|---|"]
@@ -146,6 +154,7 @@ def main() -> None:
     if not results:
         raise SystemExit("No results yet.")
     names = [n for n in MAIN if n in results]
+    # The best model is chosen on dev, never on test.
     best = max(names, key=lambda n: results[n]["dev"]["macro_f1"])
     shown = names + [n for n in ["marbert_franco"] if n in results]
     comparison(results, shown)

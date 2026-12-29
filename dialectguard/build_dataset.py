@@ -28,22 +28,26 @@ NEAR_DUPLICATE = 0.9  # cosine similarity of character 3-5 grams
 _THREE_WAY = {"normal": "clean", "abusive": "offensive", "hate": "hate"}
 
 
+# A text file as a list of its non-empty lines.
 def _lines(name):
     text = (RAW_DIR / name).read_text(encoding="utf-8-sig")
     return [line.rstrip("\r") for line in text.split("\n") if line.strip()]
 
 
+# Every dataset gets the same four columns, so they can be joined.
 def _frame(texts, labels, dialect, source):
     return pd.DataFrame({"raw": list(texts), "label_name": list(labels),
                          "dialect": dialect, "source": source})
 
 
+# OSACT has two label columns; hate wins over offensive.
 def _osact_label(offensive, hate):
     if hate.startswith("HS"):
         return "hate"
     return "offensive" if offensive == "OFF" else "clean"
 
 
+# OSACT has official train, dev and test files.
 def load_osact():
     splits = {}
     for split in ("train", "dev"):
@@ -51,17 +55,20 @@ def load_osact():
         splits[split] = _frame([r[1] for r in rows],
                                [_osact_label(r[2], r[3]) for r in rows], "mixed", "osact")
     texts = [line.split("\t")[1] for line in _lines("osact_test.txt")]
+    # The test labels are in separate files, in the same order as the texts.
     offensive, hate = _lines("osact_test_offensive.txt"), _lines("osact_test_hate.txt")
     assert len(texts) == len(offensive) == len(hate), "OSACT test files do not line up"
     splits["test"] = _frame(texts, map(_osact_label, offensive, hate), "mixed", "osact")
     return splits
 
 
+# `stratify` keeps the share of each class the same in both parts.
 def _split(frame, test_size, seed=SEED):
     return train_test_split(frame, test_size=test_size, random_state=seed,
                             stratify=frame["label_name"])
 
 
+# The Egyptian set has train and test; we take 10% of train as dev.
 def load_egyptian():
     mapping = {"neutral": "clean", "offensive": "offensive", "sexism": "hate",
                "religious discrimination": "hate", "racism": "hate"}
@@ -83,6 +90,7 @@ def _random_splits(frame):
     return {"train": train, "dev": dev, "test": test}
 
 
+# The Levantine set has no official split.
 def load_lhsab():
     data = pd.read_csv(RAW_DIR / "lhsab.tsv", sep="\t", encoding="utf-8-sig")
     data = data[data["Class"].isin(_THREE_WAY)]
@@ -90,6 +98,7 @@ def load_lhsab():
                                  "levantine", "lhsab"))
 
 
+# The Tunisian set has no official split either.
 def load_thsab():
     data = pd.read_excel(RAW_DIR / "thsab.xlsx", header=None, names=["text", "label"])
     data = data[data["label"].isin(_THREE_WAY)]
@@ -97,6 +106,7 @@ def load_thsab():
                                  "tunisian", "thsab"))
 
 
+# MPOLD is only used to test on platforms the model never saw.
 def load_mpold():
     data = pd.read_excel(RAW_DIR / "mpold.xlsx")
     kind = data["Vulgar:V/HateSpeech:HS/None:-"].astype(str).str.strip()
@@ -107,6 +117,7 @@ def load_mpold():
     return frame
 
 
+# text = cleaned message the model reads; key = letters only, to find copies.
 def add_columns(frame):
     frame = frame.copy()
     frame["raw"] = frame["raw"].astype(str)
@@ -124,10 +135,13 @@ def drop_conflicts(frame):
 
 def remove_leaks(frame, reference):
     """Drop rows of `frame` that are copies or near-copies of rows in `reference`."""
+    # First the exact copies.
     frame = frame[~frame["key"].isin(set(reference["key"]))]
+    # Then near copies: compare groups of 3 to 5 characters with every known message.
     vectorizer = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5))
     known = vectorizer.fit_transform(reference["text"])
     rows = vectorizer.transform(frame["text"])
+    # How close is each row to its nearest known message? Done in blocks to save memory.
     closest = np.concatenate([
         (rows[i:i + 1000] @ known.T).max(axis=1).toarray().ravel()
         for i in range(0, rows.shape[0], 1000)])
@@ -146,6 +160,7 @@ def load_gaming():
     return add_columns(_frame(data["message"], data["label"], "gaming", "gaming"))
 
 
+# Load everything, remove leaks, write the CSV files.
 def main() -> None:
     sources = {"osact": load_osact(), "egyptian": load_egyptian(),
                "lhsab": load_lhsab(), "thsab": load_thsab()}
@@ -157,6 +172,7 @@ def main() -> None:
 
     # The test sets stay as published; train and dev give way to them.
     held_out = pd.concat([merged["test"], merged["external"]], ignore_index=True)
+    # Remember the sizes, to report how many rows were removed.
     before = {name: len(merged[name]) for name in ("train", "dev")}
     merged["dev"] = remove_leaks(drop_conflicts(merged["dev"]), held_out)
     merged["train"] = remove_leaks(drop_conflicts(merged["train"]),
@@ -170,6 +186,7 @@ def main() -> None:
                {name: before[name] - len(merged[name]) for name in before}}
     columns = ["text", "raw", "label", "label_name", "dialect", "source"]
     for name, frame in merged.items():
+        # Labels as numbers for training: clean=0, offensive=1, hate=2.
         frame = frame.assign(label=frame["label_name"].map(LABEL2ID))
         frame[columns].to_csv(PROCESSED_DIR / f"{name}.csv", index=False,
                               encoding="utf-8-sig", quoting=csv.QUOTE_MINIMAL)

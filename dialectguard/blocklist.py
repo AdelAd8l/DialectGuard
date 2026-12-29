@@ -12,6 +12,7 @@ import re
 
 from .preprocess import normalize
 
+# Arabic spellings. \s? allows a space; (...)? is an optional ending.
 _ARABIC_PATTERNS = [
     r"كس\s?[وا]?م(ك|كم|ه|و)?",        # including "كس امك"
     r"كوس\s?[وا]?م(ك|كم)",
@@ -22,6 +23,7 @@ _ARABIC_PATTERNS = [
     r"(ابن|بن|يابن)\s?(ال)?(متناكه|شرموطه|وسخه|قحبه|كلب)",
     r"قحبه", r"احا", r"طيزك", r"زبي", r"نيك(ك|ني|مك)",
 ]
+# The same insults typed in Latin letters.
 _LATIN_PATTERNS = [
     r"[ck]+o*s+\s?o*m+[aeo]*k", r"kosom", r"ksmk",
     r"sh?armo+t+a", r"(5|kh)awal", r"met?na+k", r"3a?rs", r"a7a",
@@ -43,6 +45,7 @@ _LATIN = _bounded(_LATIN_PATTERNS)
 _SNORT = re.compile(r"(?<![\w.,])(?:[5٥خ]{4,}|(?:kh){3,}h*)(?![\w]|[.,]\d)", re.IGNORECASE)
 
 
+# Looks at the cleaned text, at it without doubled letters, and at the raw text.
 def blocked_words(text: str) -> list[str]:
     """The listed insults found in a message (empty if none)."""
     squeeze = lambda t: re.sub(r"([^\W\d_])\1+", r"\1", t)  # "كسسسمك" -> "كسمك"

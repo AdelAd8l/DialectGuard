@@ -14,6 +14,7 @@ from .evaluate import load_split
 from .models import TransformerModel, load_model
 
 
+# Size of the saved model file in megabytes.
 def size_mb(name: str) -> float:
     path = MODELS_DIR / name / "weights.pt"
     if not path.exists():
@@ -21,6 +22,7 @@ def size_mb(name: str) -> float:
     return path.stat().st_size / 1e6
 
 
+# Time one message at a time, the way a live chat sends them.
 def latency(model, texts) -> dict:
     model.predict_proba(texts[:5])  # warm-up
     times = []
@@ -28,11 +30,13 @@ def latency(model, texts) -> dict:
         started = time.perf_counter()
         model.predict_proba([text])
         times.append((time.perf_counter() - started) * 1000)
+    # The median is the usual time; p95 shows the slow cases.
     return {"median_ms": float(np.median(times)),
             "p95_ms": float(np.percentile(times, 95))}
 
 
 def main(names) -> None:
+    # The same 200 test messages for every model.
     texts = load_split("test")["raw"].sample(200, random_state=0).tolist()
     result = {}
     for name in names:

@@ -13,11 +13,13 @@ import sys
 from .config import DIALECTS, RESULTS_DIR, TRANSFORMERS
 
 
+# The dev score of a finished run, read from its result file.
 def dev_f1(name: str) -> float:
     path = RESULTS_DIR / f"{name}.json"
     return json.loads(path.read_text(encoding="utf-8"))["dev"]["macro_f1"]
 
 
+# Start one training run, unless its result file already exists.
 def run(name: str, arguments: list[str], force: bool) -> None:
     if (RESULTS_DIR / f"{name}.json").exists() and not force:
         print(f"== {name}: already done")
@@ -35,6 +37,7 @@ def main() -> None:
     args = parser.parse_args()
     common = ["--batch", args.batch]
 
+    # The baselines come first.
     if args.force or not (RESULTS_DIR / "svm.json").exists():
         subprocess.run([sys.executable, "-m", "dialectguard.baselines"], check=True)
 
@@ -66,6 +69,7 @@ def main() -> None:
     run("small", [*base, "--layers", "4"], args.force)
     run("small_distilled", [*base, "--layers", "4", "--teacher", best], args.force)
 
+    # Time the models, then build the tables and figures.
     subprocess.run([sys.executable, "-m", "dialectguard.speed", best, "small_distilled",
                     "svm", "logreg"], check=True)
     subprocess.run([sys.executable, "-m", "dialectguard.summarize"], check=True)
