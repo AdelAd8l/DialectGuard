@@ -1,5 +1,7 @@
 # Datasets
 
+Owner: Khaled
+
 | Dataset | Dialect | Source | Licence / terms | Original labels |
 |---|---|---|---|---|
 | OSACT 2022 Arabic Hate Speech | mixed | [shared task page](https://sites.google.com/view/arabichate2022/home) | "research purposes only (non-commercial use)" | OFF / NOT_OFF, HS types |

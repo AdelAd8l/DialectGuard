@@ -1,4 +1,4 @@
-"""The team's own game-chat test set.   Owner: all three
+"""The team's own game-chat test set.   Owner: Adel, Khaled, Abdallah
 
 1. Write messages into gaming_test/messages.csv (column: message).
 2. python -m dialectguard.gaming sheets   -> one sheet per person

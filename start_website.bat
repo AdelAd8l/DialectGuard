@@ -1,4 +1,5 @@
 @echo off
+rem Owner: Abdallah
 rem Double-click to start the DialectGuard website. Close this window to stop it.
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (

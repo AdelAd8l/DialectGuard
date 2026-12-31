@@ -1,5 +1,7 @@
 # Game-chat test set: how to write and label it
 
+Owner: Adel, Khaled, Abdallah
+
 **Current state:** `gold.csv` holds 196 invented messages with one set of labels (no agreement score).
 The steps below are for labelling them yourselves. Do not open `gold.csv` or `labelled_messages.csv`
 before you finish your sheet. `score` replaces `gold.csv`; then run `python -m dialectguard.build_dataset`.

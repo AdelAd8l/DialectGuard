@@ -1,4 +1,4 @@
-"""Follow one message from raw text to the final decision.   Owner: all three
+"""Follow one message from raw text to the final decision.   Owner: Adel, Khaled, Abdallah
 
     python -m dialectguard.walkthrough
     python -m dialectguard.walkthrough --text "..." --model marbert_franco

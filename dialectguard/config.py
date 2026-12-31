@@ -1,4 +1,4 @@
-"""Shared paths, labels and model names. Everyone imports from here."""
+"""Shared paths, labels and model names. Everyone imports from here.   Owner: Adel, Khaled, Abdallah"""
 from pathlib import Path
 
 # The project folder; every other path starts from it.

@@ -12,6 +12,15 @@ which words drove the decision.
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/AdelAd8l/DialectGuard/blob/main/notebooks/colab.ipynb)
 
+## Team
+
+| Owner | Part | Files |
+|---|---|---|
+| Adel | Models | `train.py`, `models.py`, `baselines.py`, `explain.py`, `experiments.py`, `speed.py` |
+| Khaled | Data | `download.py`, `preprocess.py`, `build_dataset.py`, `augment.py`, `franco.py`, `docs/DATA.md` |
+| Abdallah | Evaluation and demo | `metrics.py`, `evaluate.py`, `summarize.py`, `blocklist.py`, `decision.py`, `app/app.py`, `start_website.bat` |
+| All three | Shared | `config.py`, `gaming.py`, `walkthrough.py`, `__init__.py`, the notebook, `requirements.txt`, this README |
+
 ## Pipeline
 
 ```
