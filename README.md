@@ -57,6 +57,20 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
+If Windows says that running scripts is disabled, run this line, then activate
+again. It only affects the current window.
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+Upgrade `pip` first. The old version that comes with Python 3.11.0 fails to
+install `torch`.
+
+```powershell
+python -m pip install --upgrade pip
+```
+
 ```powershell
 pip install torch --index-url https://download.pytorch.org/whl/cu128
 ```
